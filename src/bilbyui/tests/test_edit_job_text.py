@@ -26,6 +26,12 @@ class TestEditJobText(BilbyTestCase):
         self.assertContains(response, "hx-post")
         self.assertContains(response, "save-button")
 
+    def test_name_edit_maxlength_matches_model(self):
+        response = self.client.get(f"{self.base_url}field/name/?editing=1")
+
+        max_length = BilbyJob._meta.get_field("name").max_length
+        self.assertContains(response, f'maxlength="{max_length}"')
+
     def test_name_edit_saves_valid(self):
         response = self.client.post(
             f"{self.base_url}edit/name/",

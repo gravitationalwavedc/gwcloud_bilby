@@ -2362,6 +2362,7 @@ def _render_job_field_text(request, job, field, editing=False, error="", status=
             "editing": editing,
             "error": error,
             "modifiable": modifiable,
+            "max_length": BilbyJob._meta.get_field("name").max_length,
         },
         status=status,
     )
