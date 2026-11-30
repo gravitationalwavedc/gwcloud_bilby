@@ -992,6 +992,37 @@ class TestPhaseBilbyChildrenOrchestrator(GWFlowTestBase):
                 self.assertFalse((Path(staging) / sname / "uid1").exists())
                 self.assertFalse((Path(staging) / sname / "uid1.tar.gz").exists())
 
+    def test_unsafe_component_fetch_failure_does_not_delete_outside_staging(self):
+        sname = ".."
+        analysis = _bilby_analysis(uid="victim", config_path="/data/pe/config.ini", result_path="/data/pe/result.h5")
+        detail = _bilby_detail(sname=sname, analyses=[analysis])
+
+        self._seed_changed_sname(sname)
+        portal = MagicMock()
+        portal.get_superevent.return_value = detail
+        gwc, _ = _make_gwc()
+        jc = MagicMock()
+
+        with tempfile.TemporaryDirectory() as parent:
+            staging = Path(parent) / "staging"
+            staging.mkdir()
+            victim = Path(parent) / "victim"
+            victim.mkdir()
+            sentinel = victim / "sentinel"
+            sentinel.write_text("keep")
+
+            with (
+                patch(
+                    "gwflow_ingest.fetch_to_staging",
+                    side_effect=FetchError("unsafe staging component 'sname': '..'"),
+                ),
+                patch.object(settings, "STAGING_DIR", str(staging)),
+            ):
+                phase_bilby_children(portal_client=portal, gwc_client=gwc, jc=jc, con=self.con)
+
+            self.assertTrue(sentinel.exists())
+            self.assertTrue(victim.exists())
+
     def test_event_id_created_after_structural_parent_link_without_identifier_child_link(self):
         sname = "S_EV"
         analysis = _bilby_analysis(uid="uid1", config_path="/data/pe/config.ini", result_path="/data/pe/result.h5")

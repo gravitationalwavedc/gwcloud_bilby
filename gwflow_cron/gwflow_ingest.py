@@ -375,8 +375,7 @@ def phase_bilby_children(
 
                 state.ensure_pending(con, cur, fail_key)
 
-                workdir = Path(settings.STAGING_DIR) / key
-                archive = Path(settings.STAGING_DIR) / f"{key}.tar.gz"
+                workdir = archive = None
 
                 job_ref = state.get_failure_job_ref(cur, fail_key)
                 try:
@@ -385,6 +384,8 @@ def phase_bilby_children(
                         state.clear_failure(con, cur, fail_key)
                     else:
                         ini_path = fetch_to_staging(jc, rec_for(analysis["config_file"], sname, uid))
+                        workdir = Path(settings.STAGING_DIR) / key
+                        archive = Path(settings.STAGING_DIR) / f"{key}.tar.gz"
                         ini_text = ini_path.read_text(encoding="utf-8")
                         results: list[Path] = []
                         for f in (analysis["result_file"], analysis["pesummary_result_file"]):
@@ -477,8 +478,9 @@ def phase_bilby_children(
                 except Exception as e:
                     state.record_failure(con, cur, fail_key, repr(e))
                 finally:
-                    shutil.rmtree(workdir, ignore_errors=True)
-                    archive.unlink(missing_ok=True)
+                    if workdir is not None:
+                        shutil.rmtree(workdir, ignore_errors=True)
+                        archive.unlink(missing_ok=True)
 
             if not cluster_offline and not cap_reached:
                 remaining = [
