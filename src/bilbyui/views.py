@@ -2048,9 +2048,10 @@ def gwflow_job_history_version_partial(request, sname, version_number):
         )
     if data is None:
         raise Http404("Version not found")
+    is_current = job.current_version_number == version_number
     presentation = None
     if isinstance(data, dict):
-        presentation = build_metadata_presentation(data, historical=True)
+        presentation = build_metadata_presentation(data, historical=not is_current)
         warn_unmapped_metadata_leaves(data, sname=sname)
 
     return TemplateResponse(
@@ -2061,6 +2062,7 @@ def gwflow_job_history_version_partial(request, sname, version_number):
             "version_number": version_number,
             "payload": data,
             "presentation": presentation,
+            "is_current": is_current,
             "stale": state == "stale",
         },
     )

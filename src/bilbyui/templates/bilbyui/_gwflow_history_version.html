@@ -1,10 +1,12 @@
 {% if payload %}
-  <div class="alert alert-warning border-warning gwflow-history__historical" role="note">
-    <strong>Viewing version v{{ version_number }} (historical) — not the current record</strong>
-  </div>
+  {% if not is_current %}
+    <div class="alert alert-warning border-warning gwflow-history__historical" role="note">
+      <strong>Viewing version v{{ version_number }} (historical) — not the current record</strong>
+    </div>
+  {% endif %}
 
   <h3 id="selected-version-heading" class="h5">
-    Historical version v{{ version_number }}
+    {% if is_current %}Current version{% else %}Historical version{% endif %} v{{ version_number }}
     {% if payload.schema_version %}
       <span class="badge badge-secondary">Schema {{ payload.schema_version }}</span>
     {% endif %}

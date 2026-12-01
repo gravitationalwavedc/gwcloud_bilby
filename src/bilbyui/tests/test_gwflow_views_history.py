@@ -243,6 +243,28 @@ class TestGWFlowJobHistoryVersionPartial(BilbyTestCase):
         "bilbyui.views.get_version",
         return_value=(
             {
+                "version_number": 1008,
+                "record_timestamp": "2026-08-10 12:00:00 UTC",
+                "gracedb": {"events": [{"uid": "E99", "pipeline": "pycbc"}]},
+            },
+            "live",
+        ),
+    )
+    def test_current_version_is_not_labelled_historical(self, mock_get_version):
+        self.job.current_version_number = self.version_number
+        self.job.save(update_fields=["current_version_number"])
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Viewing version v1008 (historical) — not the current record")
+        self.assertContains(response, "Current version v1008")
+        self.assertFalse(response.context_data["presentation"].historical)
+
+    @mock.patch(
+        "bilbyui.views.get_version",
+        return_value=(
+            {
                 "version_number": 1009,
                 "gracedb": {"events": [{"uid": "E99", "pipeline": "pycbc"}]},
             },
