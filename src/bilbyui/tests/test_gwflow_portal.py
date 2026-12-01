@@ -519,6 +519,17 @@ class TestPortalGetDirect(BilbyTestCase):
         self.assertIn("not configured", logs.output[0])
 
     @responses.activate
+    def test_trailing_slash_in_base_url_is_normalised(self):
+        payload = {"sname": SNAME}
+        responses.add(responses.GET, f"{PORTAL_URL}{self.PATH}", json=payload, status=200)
+
+        with override_settings(CBCFLOW_PORTAL_URL=f"{PORTAL_URL}/"):
+            data, state = gwflow_portal.portal_get(self.PATH, cache_key=self.CACHE_KEY)
+
+        self.assertEqual((data, state), (payload, "live"))
+        self.assertEqual(responses.calls[0].request.url, f"{PORTAL_URL}{self.PATH}")
+
+    @responses.activate
     def test_cached_returns_stale_without_http_call(self):
         payload = {"sname": SNAME}
         responses.add(responses.GET, f"{PORTAL_URL}{self.PATH}", json=payload, status=200)

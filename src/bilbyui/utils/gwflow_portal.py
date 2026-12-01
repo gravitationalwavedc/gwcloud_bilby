@@ -159,6 +159,7 @@ def portal_get(path: str, *, cache_key: str, validator=None, sname=None):
     if not url or not token:
         logger.warning("CBCFLOW_PORTAL_URL/TOKEN not configured; portal unavailable")
         return None, "down"
+    url = url.rstrip("/")
 
     cache = caches["default"]
     cached, cached_state = _validated_cached(
