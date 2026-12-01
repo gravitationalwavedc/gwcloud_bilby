@@ -61,6 +61,12 @@ class GwflowFormatterTests(SimpleTestCase):
             "2026-08-20 14:32:00 UTC",
         )
 
+    def test_utc_timestamp_accepts_portal_utc_suffix(self):
+        self.assertEqual(
+            utc_timestamp("2026-08-10 12:00:00 UTC"),
+            "2026-08-10 12:00:00 UTC",
+        )
+
     def test_utc_timestamp_identifies_malformed_and_naive_values(self):
         self.assertEqual(
             utc_timestamp("not-a-date"),

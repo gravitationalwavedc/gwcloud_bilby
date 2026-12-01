@@ -80,7 +80,7 @@ def utc_timestamp(value: Any) -> str:
     parsed = value
     if isinstance(value, str):
         try:
-            parsed = parse_datetime(value)
+            parsed = parse_datetime(value.replace(" UTC", "+00:00"))
         except ValueError:
             return f"Invalid timestamp: {value}"
         if parsed is None:
