@@ -35,6 +35,18 @@ class TestRenderJobFieldText(BilbyTestCase):
         self.assertEqual(context["field"], "description")
         self.assertEqual(context["value"], "A description")
 
+    def test_none_description_renders_blank(self):
+        for editing in (False, True):
+            with self.subTest(editing=editing):
+                response = _render_job_field_text(
+                    self._request(),
+                    _job(description=None),
+                    field="description",
+                    editing=editing,
+                )
+                self.assertEqual(response.context_data["value"], "")
+                self.assertNotIn("None", response.render().content.decode())
+
     def test_editing_flag_passed_through(self):
         context = self._context(field="name", editing=True)
         self.assertTrue(context["editing"])
@@ -71,6 +83,31 @@ class TestRenderJobFieldText(BilbyTestCase):
     def test_status_code_passed_through(self):
         response = _render_job_field_text(self._request(), _job(), field="name", status=400)
         self.assertEqual(response.status_code, 400)
+
+
+class TestViewJobHeaderDescription(BilbyTestCase):
+    def test_none_description_renders_blank(self):
+        job = SimpleNamespace(
+            id=1,
+            name="Test job",
+            description=None,
+            labels=SimpleNamespace(all=lambda: []),
+            event_id=None,
+            private=True,
+        )
+        html = render_to_string(
+            "bilbyui/_view_job_header.html",
+            {
+                "job": job,
+                "modifiable": False,
+                "available_labels": [],
+                "status_name": "completed",
+                "status_badge_class": "success",
+                "status_date": "2026-01-01",
+                "job_is_public": False,
+            },
+        )
+        self.assertNotIn("None", html)
 
 
 class TestJobFieldTextTemplate(BilbyTestCase):

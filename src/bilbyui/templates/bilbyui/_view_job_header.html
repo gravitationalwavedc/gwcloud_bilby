@@ -11,7 +11,7 @@
 
   <div class="row mb-3">
     <div class="col-md-8 offset-md-2">
-      {% include "bilbyui/_job_field_text.html" with field="description" value=job.description job_id=job.id editing=False modifiable=modifiable %}
+      {% include "bilbyui/_job_field_text.html" with field="description" value=job.description|default:"" job_id=job.id editing=False modifiable=modifiable %}
       {% include "bilbyui/_job_field_event_id.html" with job=job modifiable=modifiable %}
       <div class="mb-2">
         {% include "bilbyui/_job_field_privacy.html" %}

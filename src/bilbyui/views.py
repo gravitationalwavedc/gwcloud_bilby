@@ -2351,7 +2351,7 @@ def view_job_results_partial(request, job_id):
 def _render_job_field_text(request, job, field, editing=False, error="", status=200, modifiable=None):
     if modifiable is None:
         modifiable = request.user.id == job.user_id
-    value = job.name if field == "name" else job.description
+    value = job.name if field == "name" else (job.description or "")
     return TemplateResponse(
         request,
         "bilbyui/_job_field_text.html",
