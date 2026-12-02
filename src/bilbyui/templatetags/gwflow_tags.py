@@ -323,20 +323,6 @@ def format_value(value: Any, formatter: str, **options: Any) -> str:
     return formatter_function(value, **options)
 
 
-@register.filter
-def get_item(value, key):
-    if isinstance(value, dict):
-        return value.get(key)
-    return None
-
-
-@register.filter
-def sort_items(value):
-    if isinstance(value, dict):
-        return sorted(value.items())
-    return []
-
-
 register.filter("human_value", human_value)
 register.filter("text", text)
 register.filter("boolean", boolean)
