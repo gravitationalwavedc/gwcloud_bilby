@@ -76,6 +76,18 @@ class TestLockingAndExecution(GWFlowTestBase):
             # The DB-sibling fallback lock must not have been used.
             self.assertFalse(Path(db_path).with_suffix(".lock").exists())
 
+    def test_unopenable_lock_path_raises(self):
+        """A lock path that cannot be opened must fail loudly, not look like contention."""
+        with tempfile.TemporaryDirectory() as tmp:
+            db_path = str(Path(tmp) / "state.db")
+            lock_path = str(Path(tmp) / "missing" / "ingest.lock")
+            with (
+                patch.object(settings, "LOCK_PATH", lock_path),
+                patch.object(settings, "DB_PATH", db_path),
+            ):
+                with self.assertRaises(FileNotFoundError):
+                    gwflow_ingest.run([])
+
     def test_configured_lock_path_is_acquired(self):
         """With LOCK_PATH set, the run acquires (and creates) that lock file."""
         with tempfile.TemporaryDirectory() as tmp:

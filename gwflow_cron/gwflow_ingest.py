@@ -570,14 +570,12 @@ def run(args=None):
     validate_supported_software()
 
     lock_path = Path(settings.LOCK_PATH) if settings.LOCK_PATH else Path(settings.DB_PATH).with_suffix(".lock")
-    lock_file = None
+    lock_file = lock_path.open("w")
     try:
-        lock_file = lock_path.open("w")
         fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except (BlockingIOError, OSError):
+    except BlockingIOError:
         logger.warning("Another instance of gwflow_ingest is already running.")
-        if lock_file:
-            lock_file.close()
+        lock_file.close()
         return 0
 
     try:
