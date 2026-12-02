@@ -78,14 +78,6 @@ class TestBilbyJobFilter(BilbyTestCase):
         result = BilbyJob.user_bilby_job_filter(BilbyJob.objects.all(), self.user)
         self.assertEqual(self.ids(result), {visible.id})
 
-    def test_public_filter_applies_public_scope_before_visibility(self):
-        self.authenticate()
-        visible = self.create_job(trigger_time=99.0)
-        self.create_job(trigger_time=100.0, name="embargoed")
-        self.create_job(private=True, trigger_time=99.0, name="private")
-        result = BilbyJob.public_bilby_job_filter(BilbyJob.objects.all(), self.user)
-        self.assertEqual(self.ids(result), {visible.id})
-
     def test_owner_or_public_scope_is_cumulative_with_visibility(self):
         self.authenticate()
         own = self.create_job(private=True, trigger_time=99.0)
@@ -128,7 +120,6 @@ class TestBilbyJobFilter(BilbyTestCase):
         self.create_job(trigger_time=99.0, event_id=event)
         filters = (
             BilbyJob.user_bilby_job_filter(BilbyJob.objects.all(), self.user),
-            BilbyJob.public_bilby_job_filter(BilbyJob.objects.all(), self.user),
             BilbyJob.bilby_job_filter(BilbyJob.objects.all(), self.user),
         )
         for result in filters:

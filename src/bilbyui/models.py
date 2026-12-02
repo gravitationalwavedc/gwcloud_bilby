@@ -302,12 +302,6 @@ class BilbyJob(models.Model):
         return visible_to_user(owner_scope, user, "BilbyJob")
 
     @classmethod
-    def public_bilby_job_filter(cls, qs, user):
-        """Filter to public jobs that are embargo-visible to ``user``."""
-        public_scope = qs.filter(private=False)
-        return visible_to_user(public_scope, user, "BilbyJob")
-
-    @classmethod
     def bilby_job_filter(cls, qs, user):
         """Filter to owner-or-public jobs that are embargo-visible to ``user``."""
         if user.is_anonymous:
