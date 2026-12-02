@@ -1049,7 +1049,7 @@ def gwflow_file_download(request, token):
 
 def file_download_gwflow_file(request, gwflow_file):
     if not visible_to_user(
-        GWFlowJob.objects.filter(pk=gwflow_file.job_id),
+        GWFlowJob.objects.filter(pk=gwflow_file.job_id, is_pruned=False),
         request.user,
         "GWFlowJob",
     ).exists():

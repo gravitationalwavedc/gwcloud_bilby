@@ -46,6 +46,29 @@ class GWFlowDownloadTestCase(BilbyTestCase):
             self.assertEqual(b"".join(response.streaming_content), b"binary file content")
             self.assertIn('filename="data.h5"', response.headers.get("Content-Disposition", ""))
 
+    def test_file_download_gwflow_file_pruned_job_returns_404(self):
+        """Test a fully mirrored file for a pruned job returns 404."""
+        with override_settings(GWFLOW_FILE_UPLOAD_DIR=self.temp_dir.name):
+            job = GWFlowJob.objects.create(
+                sname="S230601ag_pruned",
+                user=self.user,
+                is_pruned=True,
+            )
+            gwflow_file = GWFlowFile.objects.create(
+                job=job,
+                analysis_uid="",
+                path="outdir/data.h5",
+                file_name="data.h5",
+                uploaded=True,
+            )
+
+            job_file_dir = Path(self.temp_dir.name) / str(job.id)
+            job_file_dir.mkdir(parents=True, exist_ok=True)
+            (job_file_dir / str(gwflow_file.id)).write_bytes(b"pruned data")
+
+            response = self.client.get(f"/file_download/?fileId={gwflow_file.download_token}")
+            self.assertEqual(response.status_code, 404)
+
     def test_named_gwflow_file_download_route(self):
         """Test the named gwflow_file_download route serves a fully mirrored file."""
         with override_settings(GWFLOW_FILE_UPLOAD_DIR=self.temp_dir.name):
