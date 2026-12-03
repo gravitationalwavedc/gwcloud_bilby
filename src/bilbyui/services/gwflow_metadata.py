@@ -453,6 +453,12 @@ def _comparative_residual(
             key_text = str(key)
             if key_text in registered_keys and key_text not in disclosed_keys:
                 continue
+            canonical_path = f"{record_key}[].{key_text}"
+            if (
+                canonical_path in RECOGNISED_NON_DISPLAYED_PATHS
+                or f"{canonical_path}[]" in RECOGNISED_NON_DISPLAYED_PATHS
+            ):
+                continue
             nodes.append(
                 _node(
                     f"{section_id}.{record_key}[{source_index}].{key}",
