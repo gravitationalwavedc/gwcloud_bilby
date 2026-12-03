@@ -2,7 +2,7 @@ import json
 from io import StringIO
 from unittest import mock
 
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.db import DatabaseError
 from django.test import override_settings
 
@@ -71,8 +71,10 @@ class TestEsIngestCommand(BilbyTestCase):
     def test_es_ingest_error(self):
         out = StringIO()
         with mock.patch.object(BilbyJob, "save", autospec=True, side_effect=DatabaseError("boom")):
-            call_command("es_ingest", stdout=out)
+            with self.assertRaises(CommandError) as caught:
+                call_command("es_ingest", stdout=out)
 
+        self.assertEqual(caught.exception.returncode, 1)
         output = out.getvalue()
         self.assertIn("Ingestion complete: 0 succeeded, 3 failed", output)
         self.assertIn("✗ Job", output)
@@ -81,8 +83,10 @@ class TestEsIngestCommand(BilbyTestCase):
     def test_es_ingest_continues_after_non_database_error(self):
         out = StringIO()
         with mock.patch.object(BilbyJob, "save", autospec=True, side_effect=[ValueError("bad detectors"), None, None]):
-            call_command("es_ingest", stdout=out)
+            with self.assertRaises(CommandError) as caught:
+                call_command("es_ingest", stdout=out)
 
+        self.assertEqual(caught.exception.returncode, 1)
         output = out.getvalue()
         self.assertIn("Ingestion complete: 2 succeeded, 1 failed", output)
         self.assertIn("✗ Job", output)

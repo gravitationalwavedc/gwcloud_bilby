@@ -102,7 +102,7 @@ class Command(BaseCommand):
         if options["gwflow"]:
             self._exit_code = self.handle_gwflow(wipe_and_rebuild=options["wipe_and_rebuild"])
         else:
-            self.handle_bilby()
+            self._exit_code = self.handle_bilby()
 
     def handle_bilby(self):
         total_jobs = BilbyJob.objects.count()
@@ -185,6 +185,7 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.ERROR(f"✗ Job {job.id} - {job.name}: {e}"))
 
         self.stdout.write(self.style.SUCCESS(f"\nIngestion complete: {success_count} succeeded, {error_count} failed"))
+        return EXIT_FAILURES if error_count else EXIT_OK
 
     def _run_gwflow_query_checks(self, es, index, docs_by_id, record_failure):
         """Run the five deterministic wipe-mode query gates."""
