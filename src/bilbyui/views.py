@@ -1323,7 +1323,8 @@ def _build_gwflow_job_rows(gwflow_jobs_result):
     page_size = gwflow_jobs_result["page_size"]
     jobs = gwflow_jobs_result["jobs"]
 
-    job_ids = [int(record["_id"]) for record in records[:page_size]]
+    page_records = list(_iter_es_job_records(records, jobs, page_size))
+    job_ids = [job.id for _, job in page_records]
     file_counts = {
         row["job_id"]: (row["total"], row["uploaded"])
         for row in GWFlowFile.objects.filter(job_id__in=job_ids)
@@ -1332,7 +1333,7 @@ def _build_gwflow_job_rows(gwflow_jobs_result):
     }
 
     rows = []
-    for record, job in _iter_es_job_records(records, jobs, page_size):
+    for record, job in page_records:
         es_source = record.get("_source")
         try:
             analysis_count = len(parse_analyses(es_source.get("metadata")))

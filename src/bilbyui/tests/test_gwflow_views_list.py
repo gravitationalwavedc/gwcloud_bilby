@@ -322,6 +322,19 @@ class TestGWFlowJobsListView(BilbyTestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["sname"], "S230601ag")
 
+    def test_row_building_file_counts_only_query_authorised_jobs(self):
+        job = GWFlowJob.objects.create(sname="S230601ag", user=self.user)
+        result = _build_gwflow_result([job])
+        result["records"].append({"_id": "999999", "_source": {"analyses": []}})
+
+        with mock.patch(
+            "bilbyui.views.GWFlowFile.objects.filter",
+            wraps=GWFlowFile.objects.filter,
+        ) as filter_mock:
+            _build_gwflow_job_rows(result)
+
+        filter_mock.assert_called_once_with(job_id__in=[job.id])
+
     def test_row_building_skips_missing_or_non_dict_source(self):
         job = GWFlowJob.objects.create(sname="S230601ag", user=self.user)
 
