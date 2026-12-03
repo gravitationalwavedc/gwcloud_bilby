@@ -367,7 +367,7 @@ def _gwflow_trigger_time_from_metadata(metadata) -> float | None:
     if not isinstance(events, list):
         events = gracedb.get("events")
     if not isinstance(events, list):
-        return None
+        events = []
 
     usable = []
     for event in events:
@@ -395,20 +395,17 @@ def _gwflow_trigger_time_from_metadata(metadata) -> float | None:
         usable.append((event, gps))
 
     if not usable:
-        gps = gracedb.get("preferred_event_gps")
-        if gps is None:
-            gps = gracedb.get("gps_time")
-        if gps is None:
-            return None
-        if isinstance(gps, bool):
-            return None
-        try:
-            gps = float(gps)
-        except (TypeError, ValueError, OverflowError):
-            return None
-        if not math.isfinite(gps):
-            return None
-        return gps
+        for key in ("preferred_event_gps", "gps_time"):
+            gps = gracedb.get(key)
+            if gps is None or isinstance(gps, bool):
+                continue
+            try:
+                gps = float(gps)
+            except (TypeError, ValueError, OverflowError):
+                continue
+            if math.isfinite(gps):
+                return gps
+        return None
 
     for event, gps in usable:
         state_val = event.get("State") or event.get("state")

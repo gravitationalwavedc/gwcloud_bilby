@@ -188,6 +188,23 @@ class TestGWFlowTriggerTimeFromMetadata(BilbyTestCase):
         metadata = {"gracedb": {"events": [], "gps_time": 2000.0}}
         self.assertEqual(_gwflow_trigger_time_from_metadata(metadata), 2000.0)
 
+    def test_gracedb_fallback_without_event_list(self):
+        # A missing or non-list Events collection is treated as empty so the
+        # gracedb-level fallback still applies.
+        cases = (
+            {"GraceDB": {"preferred_event_gps": 2000.0}},
+            {"GraceDB": {"Events": "not-a-list", "preferred_event_gps": 2000.0}},
+        )
+
+        for metadata in cases:
+            with self.subTest(metadata=metadata):
+                self.assertEqual(_gwflow_trigger_time_from_metadata(metadata), 2000.0)
+
+    def test_gps_time_used_when_preferred_event_gps_unusable(self):
+        # An unusable preferred_event_gps does not block a valid gps_time.
+        metadata = {"GraceDB": {"preferred_event_gps": "bad", "gps_time": 2000.0}}
+        self.assertEqual(_gwflow_trigger_time_from_metadata(metadata), 2000.0)
+
     def test_no_gracedb_gps_fallback_returns_none(self):
         # No usable event GPS and no gracedb-level fallback -> None.
         metadata = {"gracedb": {"events": [{"gps_time": "bad"}], "preferred_event_gps": None, "gps_time": None}}
